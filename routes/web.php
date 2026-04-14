@@ -63,4 +63,12 @@ Route::middleware(['auth', 'prevent-back'])->group(function () {
     Route::resource('user', userController::class);
     Route::resource('kategori', KategoriController::class);
     Route::get('/katalog', [AlatController::class, 'user'])->name('user.alat');
+
+    // Rute untuk melihat alat yang sedang dipinjam
+Route::get('/petugas/dipinjam', [App\Http\Controllers\TransaksiController::class, 'dipinjam'])->name('petugas.dipinjam');
+
+// Rute untuk melihat alat yang terlambat
+Route::get('/petugas/terlambat', [App\Http\Controllers\TransaksiController::class, 'terlambat'])->name('petugas.terlambat');
 });
+
+Route::post('/pengembalian/{id}/setuju', [App\Http\Controllers\TransaksiController::class, 'terimaPengembalian'])->name('pengembalian.setuju');

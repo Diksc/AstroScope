@@ -96,13 +96,29 @@
                         <input type="string" name="kode_alat" class="form-control space-input rounded-3 py-2"
                             placeholder="" min="0" value="{{ old('kode_alat') }}" required>
                     </div>
+<div class="mb-4">
+                        <label class="form-label text-light fw-bold">Biaya Pinjam (Sewa)</label>
+                        <input type="number" name="biaya_pinjam" class="form-control space-input rounded-3 py-2"
+                            placeholder="Contoh: 50000 (Isi 0 jika gratis)" min="0" value="{{ old('biaya_pinjam') }}" required>
+                    </div>
 
+                    <div class="mb-4">
+                        <label class="form-label text-light fw-bold">Biaya Penalti Rusak/Hilang</label>
+                        <input type="number" name="biaya_rusak" class="form-control space-input rounded-3 py-2"
+                            placeholder="Contoh: 500000" min="0" value="{{ old('biaya_rusak') }}" required>
+                    </div>
                     <div class="mb-4">
                         <label class="form-label text-light fw-bold">Tarif Denda / Hari</label>
                         <input type="number" name="tarif_denda_per_hari" class="form-control space-input rounded-3 py-2"
                             placeholder="Contoh: 15000" min="0" value="{{ old('tarif_denda_per_hari') }}" required>
                     </div>
-
+<div class="mb-4">
+                        <label class="form-label text-light fw-bold">Foto Alat <span class="text-muted fw-normal small">(Opsional)</span></label>
+                        <input type="file" name="poto" class="form-control space-input rounded-3 py-2" accept="image/*">
+                        <div class="form-text mt-2" style="color: rgba(255, 255, 255, 0.4); font-size: 0.8rem;">
+                            Format: JPG, JPEG, PNG. (Maksimal 2MB)
+                        </div>
+                    </div>
                     <div class="d-flex justify-content-end gap-3 mt-2 border-top pt-4" style="border-color: rgba(255,255,255,0.1) !important;">
                         <a href="{{ route('alat.index') }}" class="btn btn-outline-light rounded-pill px-4">
                             Batal

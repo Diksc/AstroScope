@@ -5,7 +5,9 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Admin Command Center - AstroScope</title>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Orbitron:wght@700&display=swap" rel="stylesheet">
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Orbitron:wght@700&display=swap"
+        rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 
@@ -19,7 +21,8 @@
             --glass-border: rgba(255, 255, 255, 0.08);
             --text-main: #ffffff;
             --text-muted: #cbd5e1;
-            --sidebar-width: 260px; /* Lebar Sidebar Tetap */
+            --sidebar-width: 260px;
+            /* Lebar Sidebar Tetap */
         }
 
         body {
@@ -32,12 +35,15 @@
             min-height: 100vh;
             margin: 0;
             overflow-x: hidden;
-            display: flex; /* Gunakan Flexbox untuk layout utama */
+            display: flex;
+            /* Gunakan Flexbox untuk layout utama */
         }
 
         #stars-canvas {
             position: fixed;
-            top: 0; left: 0; z-index: 0;
+            top: 0;
+            left: 0;
+            z-index: 0;
             pointer-events: none;
             width: 100vw;
             height: 100vh;
@@ -51,7 +57,8 @@
             backdrop-filter: blur(20px);
             border-right: 1px solid var(--glass-border);
             height: 100vh;
-            position: fixed; /* Fixed agar menempel di kiri */
+            position: fixed;
+            /* Fixed agar menempel di kiri */
             top: 0;
             left: 0;
             z-index: 1000;
@@ -116,8 +123,10 @@
         /* --- MAIN CONTENT FIX --- */
         .main-content {
             flex-grow: 1;
-            margin-left: var(--sidebar-width); /* Beri jarak selebar sidebar */
-            padding: 2.5rem 3rem; /* Spasi yang konsisten */
+            margin-left: var(--sidebar-width);
+            /* Beri jarak selebar sidebar */
+            padding: 2.5rem 3rem;
+            /* Spasi yang konsisten */
             position: relative;
             z-index: 1;
             min-height: 100vh;
@@ -127,12 +136,12 @@
             background: linear-gradient(to right, #ffffff, var(--admin-gold));
             -webkit-background-clip: text;
             -webkit-text-fill-color: transparent;
-            text-shadow: 0 0 20px rgba(255,255,255,0.2);
+            text-shadow: 0 0 20px rgba(255, 255, 255, 0.2);
         }
 
         .text-white-glow {
             color: #e2e8f0;
-            text-shadow: 0 0 10px rgba(255,255,255,0.2);
+            text-shadow: 0 0 10px rgba(255, 255, 255, 0.2);
         }
 
         /* Stats Card */
@@ -168,7 +177,7 @@
             font-size: 2.5rem;
             font-weight: 700;
             color: #ffffff;
-            text-shadow: 0 0 20px rgba(255,255,255,0.2);
+            text-shadow: 0 0 20px rgba(255, 255, 255, 0.2);
         }
 
         /* Log Items */
@@ -177,7 +186,8 @@
             border: 1px solid var(--glass-border);
             border-radius: 24px;
             padding: 1.5rem;
-            margin-top: 2rem; /* Jarak dari stats card */
+            margin-top: 2rem;
+            /* Jarak dari stats card */
         }
 
         .log-item {
@@ -218,6 +228,32 @@
             border-radius: 50px;
             font-size: 0.75rem;
         }
+
+        .clickable-card {
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .text-decoration-none {
+            text-decoration: none !important;
+        }
+
+        a {
+            text-decoration: none;
+        }
+
+        a:hover {
+            text-decoration: none;
+
+        }
+
+        .clickable-card:hover {
+            background: rgba(255, 255, 255, 0.1);
+            /* Sedikit lebih terang */
+            border-color: var(--nebula-blue);
+            transform: translateY(-5px);
+            /* Efek melayang sedikit */
+        }
     </style>
 </head>
 
@@ -227,7 +263,8 @@
     <aside class="glass-sidebar">
         <div class="brand-section">
             <div class="brand-name">ASTROSCOPE</div>
-            <div class="small text-white opacity-75 mt-1" style="letter-spacing: 2px; font-size: 0.55rem; font-weight: 700;">ROOT AUTHORITY</div>
+            <div class="small text-white opacity-75 mt-1"
+                style="letter-spacing: 2px; font-size: 0.55rem; font-weight: 700;">ROOT AUTHORITY</div>
         </div>
 
         <div class="mt-4 flex-grow-1">
@@ -235,9 +272,7 @@
                 <a href="/dashboard" class="space-nav-link {{ request()->is('dashboard') ? 'active-nav' : '' }}">
                     <i class="fa-solid fa-terminal text-warning"></i> Dashboard
                 </a>
-                <a href="{{ route('alat.index') }}" class="space-nav-link {{ request()->routeIs('alat.*') ? 'active-nav' : '' }}">
-                    <i class="fa-solid fa-telescope text-info"></i> Data Alat
-                </a>
+
                 <a href="/user" class="space-nav-link {{ request()->is('user*') ? 'active-nav' : '' }}">
                     <i class="fa-solid fa-users-gear text-success"></i> Data User
                 </a>
@@ -262,16 +297,21 @@
 
         <div class="row g-4">
             <div class="col-md-4">
-                <div class="stat-card">
-                    <i class="fa-solid fa-microscope stat-icon"></i>
-                    <div class="stat-label">🔭 Total Inventaris</div>
-                    <div class="stat-value text-info">{{ $data['jumlah_alat'] }}</div>
-                </div>
+                <a href="{{ route('alat.index') }}" class="text-decoration-none text-white"
+                    {{ request()->routeIs('alat.*') ? 'active-nav' : '' }}">
+                    <div class="stat-card clickable-card">
+                        <i class="fa-solid fa-microscope stat-icon"></i>
+                        <div class="stat-label">🔭 Total Alat</div>
+                        <div class="stat-value text-info">{{ $data['jumlah_alat'] }}</div>
+                    </div>
+                </a>
+
             </div>
+
             <div class="col-md-4">
                 <div class="stat-card">
                     <i class="fa-solid fa-shuttle-space stat-icon"></i>
-                    <div class="stat-label">🛰 Unit Tersebar</div>
+                    <div class="stat-label">🛰 Dipinjam</div>
                     <div class="stat-value text-primary">{{ $data['dipinjam'] }}</div>
                 </div>
             </div>
@@ -286,7 +326,8 @@
 
         <div class="log-container">
             <div class="d-flex justify-content-between align-items-center mb-4 px-2">
-                <h5 class="mb-0 fw-bold text-white"><i class="fa-solid fa-satellite-dish me-2 text-warning"></i>LOG AKTIVITAS SISTEM</h5>
+                <h5 class="mb-0 fw-bold text-white"><i class="fa-solid fa-satellite-dish me-2 text-warning"></i>LOG
+                    AKTIVITAS SISTEM</h5>
                 <span class="badge bg-primary px-3">LIVE FEED</span>
             </div>
 
@@ -301,12 +342,16 @@
                             <div class="log-activity-text">{{ $log->aktivitas }}</div>
                         </div>
                     </div>
-                    <div class="text-end">
+
+                    <div class="text-end d-flex flex-column align-items-end">
+                        <div class="mb-2" style="color: #93c5fd; font-size: 0.75rem; font-weight: 600; letter-spacing: 0.5px;">
+                            <i class="fa-regular fa-calendar-days me-1"></i> {{ $log->created_at->translatedFormat('d F Y') }}
+                        </div>
                         <span class="time-badge">
                             <i class="fa-regular fa-clock me-1"></i> {{ $log->created_at->diffForHumans() }}
                         </span>
                     </div>
-                </div>
+                    </div>
             @empty
                 <div class="text-center py-5">
                     <i class="fa-solid fa-ghost fs-1 text-white opacity-25 mb-3"></i>
@@ -321,7 +366,11 @@
         const canvas = document.getElementById('stars-canvas');
         const ctx = canvas.getContext('2d');
         let stars = [];
-        function resize() { canvas.width = window.innerWidth; canvas.height = window.innerHeight; }
+
+        function resize() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
         class Star {
             constructor() {
                 this.x = Math.random() * canvas.width;
@@ -332,21 +381,33 @@
             }
             draw() {
                 ctx.fillStyle = `rgba(255, 255, 255, ${this.alpha})`;
-                ctx.beginPath(); ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2); ctx.fill();
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+                ctx.fill();
             }
             update() {
                 this.alpha += this.speed;
                 if (this.alpha > 1 || this.alpha < 0) this.speed = -this.speed;
             }
         }
-        function init() { resize(); for (let i = 0; i < 200; i++) stars.push(new Star()); }
+
+        function init() {
+            resize();
+            for (let i = 0; i < 200; i++) stars.push(new Star());
+        }
+
         function animate() {
             ctx.clearRect(0, 0, canvas.width, canvas.height);
-            stars.forEach(s => { s.draw(); s.update(); });
+            stars.forEach(s => {
+                s.draw();
+                s.update();
+            });
             requestAnimationFrame(animate);
         }
         window.addEventListener('resize', resize);
-        init(); animate();
+        init();
+        animate();
     </script>
 </body>
+
 </html>

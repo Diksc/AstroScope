@@ -18,7 +18,7 @@ class Transaksi extends Model
     ];
     public function user()
     {
-        return $this->belongsTo(user::class);
+        return $this->belongsTo(user::class, 'user_id');
     }
     public function petugas()
     {
@@ -29,6 +29,10 @@ class Transaksi extends Model
         return $this->hasMany(DetailTransaksi::class);
     }
     public function logStok()
+    {
+        return $this->hasMany(log_stok::class);
+    }
+    public function alat()
     {
         return $this->hasMany(log_stok::class);
     }

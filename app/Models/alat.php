@@ -11,16 +11,16 @@ use softDeletes;
 protected $dates = ['deleted_at'];
     protected $table = 'alats';
 
-    protected $fillable = [
-        'kode_alat',
+  protected $fillable = [
         'nama_alat',
         'kategori_id',
         'stok',
-        'kondisi',
-        'tarif_denda_per_hari',
-
+        'kode_alat',
+        'tarif_denda_per_hari', // Ini biaya keterlambatan
+        'biaya_pinjam',         // <-- Tambahan Baru
+        'biaya_rusak',          // <-- Tambahan Baru
+        'poto'
     ];
-
     public function details()
     {
         return $this->hasMany(DetailTransaksi::class);

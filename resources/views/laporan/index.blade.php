@@ -51,12 +51,19 @@
         background-color: rgba(255, 255, 255, 0.08) !important;
     }
 
-    /* Custom Status Badges (Glow Effect) */
+    /* Custom Status Badges */
     .status-menunggu { background: rgba(250, 204, 21, 0.15); color: #facc15; border: 1px solid rgba(250, 204, 21, 0.4); }
     .status-dipinjam { background: rgba(56, 189, 248, 0.15); color: #38bdf8; border: 1px solid rgba(56, 189, 248, 0.4); }
     .status-terlambat { background: rgba(244, 63, 94, 0.15); color: #f43f5e; border: 1px solid rgba(244, 63, 94, 0.4); }
     .status-selesai { background: rgba(74, 222, 128, 0.15); color: #4ade80; border: 1px solid rgba(74, 222, 128, 0.4); }
     .status-default { background: rgba(255, 255, 255, 0.1); color: #e2e8f0; border: 1px solid rgba(255, 255, 255, 0.3); }
+
+    .alat-list {
+        list-style: none;
+        padding: 0;
+        margin: 0;
+        font-size: 0.9rem;
+    }
 </style>
 
 <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-4">
@@ -76,27 +83,38 @@
         <table class="table glass-table">
             <thead>
                 <tr>
-                    <th>ID Laporan</th>
-                    <th>Nama Peminjam</th>
-                    <th>Nama alat</th>
-                    <th>Status Ekspedisi</th>
+                    <th>ID</th>
+                    <th>Peminjam</th>
+                    <th>Alat</th>
+                    <th>Tgl Pinjam</th>
+                    <th>Tgl Kembali</th>
+                    <th class="text-center">Status</th>
                 </tr>
             </thead>
             <tbody>
                 @forelse($laporans as $laporan)
                 <tr>
-                    <td class="fw-bold" style="color: #a78bfa; font-size: 1.05rem;">
+                    <td class="fw-bold" style="color: #a78bfa;">
                         #{{ $laporan->id }}
                     </td>
                     <td style="color: #e2e8f0;">
-                        {{ $laporan->user->nama ?? '-' }}
+                        {{ $laporan->user->name ?? $laporan->user->nama ?? '-' }}
                     </td>
                     <td style="color: #e2e8f0;">
-                        {{ $laporan->alat->nama_alat ?? '-' }}
+                        <ul class="alat-list">
+                            @foreach($laporan->details as $detail)
+                                <li>• {{ $detail->alat->nama_alat ?? 'Alat Dihapus' }} <small class="text-secondary">({{ $detail->jumlah }}x)</small></li>
+                            @endforeach
+                        </ul>
                     </td>
-                    <td>
+                    <td style="color: #cbd5e1; font-size: 0.9rem;">
+                        {{ \Carbon\Carbon::parse($laporan->created_at)->format('d M Y') }}
+                    </td>
+                    <td style="color: #cbd5e1; font-size: 0.9rem;">
+                        {{ $laporan->tanggal_kembali ? \Carbon\Carbon::parse($laporan->tanggal_kembali)->format('d M Y') : '-' }}
+                    </td>
+                    <td class="text-center">
                         @php
-                            // Logika untuk menentukan warna badge berdasarkan status
                             $statusStr = strtolower($laporan->status);
                             $badgeClass = 'status-default';
 
@@ -113,7 +131,7 @@
                 </tr>
                 @empty
                 <tr>
-                    <td colspan="3" class="text-center py-4 text-muted">
+                    <td colspan="6" class="text-center py-5 text-muted">
                         Belum ada data laporan transaksi untuk saat ini.
                     </td>
                 </tr>

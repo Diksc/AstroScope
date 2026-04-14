@@ -79,6 +79,22 @@
         opacity: 1;
         transform: translateY(0);
     }
+
+
+ .alat-img {
+            width: 100%;
+            height: 200px;
+            /* Tingginya sedikit ditambah agar lebih lega */
+            object-fit: contain;
+            /* <-- INI KUNCINYA: Menampilkan foto utuh tanpa dipotong */
+            background-color: #ffffff;
+            /* Menyamarkan background asli foto */
+            border-radius: 12px;
+            margin-bottom: 1rem;
+            padding: 10px;
+            /* Memberi ruang bernapas pada gambar */
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3);
+        }
 </style>
 
 <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-4">
@@ -118,18 +134,28 @@
 
         <div class="alat-card">
             <div class="d-flex justify-content-between align-items-start mb-3">
-                <div class="cat-badge">
+                 <img src="{{ $alat->poto ? asset('storage/poto/' . $alat->poto) : 'https://via.placeholder.com/300x180?text=No+Image' }}"
+                        alt="{{ $alat->nama_alat }}" class="alat-img">
+
+            </div> <div class="cat-badge">
                     {{ $alat->kategori->nama_kategori ?? 'Tanpa Kategori' }}
                 </div>
                 <div class="stok-badge">
                     <i class="fa-solid fa-box-open me-1"></i> {{ $alat->stok }}
                 </div>
-            </div>
             <h5 class="fw-bold text-white mb-1">{{ $alat->nama_alat }}</h5>
-            <div class="text-warning fw-bold small mt-3">
-                <i class="fa-solid fa-circle-info me-1"></i> Denda: Rp {{ number_format($alat->tarif_denda_per_hari, 0, ',', '.') }}/hari
+            <div class="mt-3 p-2 rounded" style="background: rgba(0,0,0,0.2); border: 1px solid rgba(255,255,255,0.05);">
+                <div class="text-success fw-bold small mb-1">
+                    <i class="fa-solid fa-tag me-1"></i> Sewa: Rp {{ number_format($alat->biaya_pinjam, 0, ',', '.') }}
+                </div>
+                <div class="text-warning fw-bold small mb-1">
+                    <i class="fa-solid fa-clock-rotate-left me-1"></i> Telat: Rp {{ number_format($alat->tarif_denda_per_hari, 0, ',', '.') }}/hr
+                </div>
+                <div class="text-danger fw-bold small">
+                    <i class="fa-solid fa-triangle-exclamation me-1"></i> Rusak: Rp {{ number_format($alat->biaya_rusak, 0, ',', '.') }}
+                </div>
             </div>
-
+            ```
             <div class="alat-overlay">
                 <h5 class="fw-bold text-white mb-2">{{ $alat->nama_alat }}</h5>
                 <div class="w-100 text-start px-3 mb-4">

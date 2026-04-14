@@ -8,21 +8,32 @@
         border: 1px solid rgba(255, 255, 255, 0.1);
     }
 
+    .alat-box {
+        background: rgba(255, 255, 255, 0.02);
+        border: 1px dashed rgba(255, 255, 255, 0.15);
+        position: relative;
+        transition: all 0.3s ease;
+    }
+
+    .alat-box:hover {
+        border-color: rgba(56, 189, 248, 0.4);
+        background: rgba(255, 255, 255, 0.04);
+    }
+
     .space-input {
         background: rgba(255, 255, 255, 0.05) !important;
         border: 1px solid rgba(255, 255, 255, 0.2) !important;
         color: white !important;
         transition: all 0.3s ease;
-        color-scheme: dark; /* Membuat pop-up kalender bawaan browser menjadi mode gelap */
+        color-scheme: dark;
     }
 
     .space-input:focus {
         background: rgba(255, 255, 255, 0.1) !important;
-        border-color: #38bdf8 !important; /* Warna biru neon untuk mode pinjam */
+        border-color: #38bdf8 !important;
         box-shadow: 0 0 15px rgba(56, 189, 248, 0.3) !important;
     }
 
-    /* Mengubah warna latar dropdown agar teks terlihat jelas */
     .space-input option {
         background-color: #0f172a;
         color: white;
@@ -44,7 +55,7 @@
 </style>
 
 <div class="row justify-content-center">
-    <div class="col-md-8 col-lg-6">
+    <div class="col-md-8 col-lg-7">
 
         <div class="mb-4">
             <h2 class="fw-bold mb-1" style="letter-spacing: 1px;">📦 Pengajuan Peminjaman</h2>
@@ -55,29 +66,39 @@
             <form method="POST" action="{{ route('pinjam.store') }}">
                 @csrf
 
-                <div class="mb-4">
-                    <label class="form-label text-light fw-bold" style="letter-spacing: 0.5px;">Instrumen / Alat</label>
-                    <select name="alat_id" class="form-select space-input rounded-3 py-2" required>
-                        <option value="" disabled selected>-- Pilih Alat --</option>
-                        @foreach($alats as $alat)
-                            <option value="{{ $alat->id }}">
-                                {{ $alat->nama_alat }} (Sisa Stok: {{ $alat->stok }})
-                            </option>
-                        @endforeach
-                    </select>
-                </div>
+                <div id="alat-container">
 
-                <div class="mb-4">
-                    <label class="form-label text-light fw-bold" style="letter-spacing: 0.5px;">Jumlah Unit</label>
-                    <input type="number" name="jumlah" class="form-control space-input rounded-3 py-2" placeholder="Masukkan jumlah alat" min="1" required autocomplete="off">
-                </div>
-
-                <div class="mb-5">
-                    <label class="form-label text-light fw-bold" style="letter-spacing: 0.5px;">Tanggal Pengembalian (Jatuh Tempo)</label>
-                    <input type="date" name="tanggal_jatuh_tempo" class="form-control space-input rounded-3 py-2" required>
-                    <div class="form-text mt-2" style="color: #94a3b8; font-size: 0.8rem;">
-                        * Pastikan mengembalikan alat sebelum batas tanggal ini untuk menghindari denda keterlambatan.
+                    <div class="alat-box rounded-3 p-3 mb-3 alat-row">
+                        <div class="row g-3 align-items-end">
+                            <div class="col-md-8">
+                                <label class="form-label text-light fw-bold" style="letter-spacing: 0.5px;">Instrumen / Alat</label>
+                                <select name="alat_id[]" class="form-select space-input rounded-3 py-2" required>
+                                    <option value="" disabled selected>-- Pilih Alat --</option>
+                                    @foreach($alats as $alat)
+                                        <option value="{{ $alat->id }}">
+                                            {{ $alat->nama_alat }} (Sisa Stok: {{ $alat->stok }})
+                                        </option>
+                                    @endforeach
+                                </select>
+                            </div>
+                            <div class="col-md-3">
+                                <label class="form-label text-light fw-bold" style="letter-spacing: 0.5px;">Jumlah</label>
+                                <input type="number" name="jumlah[]" class="form-control space-input rounded-3 py-2" placeholder="Qty" min="1" required autocomplete="off">
+                            </div>
+                            <div class="col-md-1 text-center">
+                                <button type="button" class="btn btn-outline-danger btn-remove rounded-circle" style="display: none; width: 40px; height: 40px;">
+                                    <i class="fa-solid fa-trash"></i>
+                                </button>
+                            </div>
+                        </div>
                     </div>
+
+                </div>
+
+                <div class="mb-4 text-end">
+                    <button type="button" id="btn-tambah-alat" class="btn btn-outline-info rounded-pill px-3 py-1" style="font-size: 0.85rem;">
+                        <i class="fa-solid fa-plus me-1"></i> Tambah Alatn Lain
+                    </button>
                 </div>
 
                 <div class="border-top pt-4" style="border-color: rgba(255,255,255,0.1) !important;">
@@ -91,4 +112,51 @@
 
     </div>
 </div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        const container = document.getElementById('alat-container');
+        const btnTambah = document.getElementById('btn-tambah-alat');
+
+        // Event saat tombol 'Tambah Instrumen' di klik
+        btnTambah.addEventListener('click', function () {
+            // Mengambil baris alat pertama untuk dicopy
+            const firstRow = container.querySelector('.alat-row');
+            const newRow = firstRow.cloneNode(true);
+
+            // Mereset nilai select dan input pada baris yang baru
+            newRow.querySelector('select').value = '';
+            newRow.querySelector('input').value = '';
+
+            // Menampilkan tombol tong sampah pada baris baru
+            newRow.querySelector('.btn-remove').style.display = 'inline-block';
+
+            // Menambahkan efek animasi sederhana
+            newRow.style.opacity = '0';
+            container.appendChild(newRow);
+
+            setTimeout(() => {
+                newRow.style.opacity = '1';
+                newRow.style.transition = 'opacity 0.3s ease';
+            }, 50);
+        });
+
+        // Event listener untuk tombol hapus (tong sampah)
+        container.addEventListener('click', function (e) {
+            // Mengecek apakah yang diklik adalah tombol remove atau ikon di dalamnya
+            const removeBtn = e.target.closest('.btn-remove');
+            if (removeBtn) {
+                const rowCount = container.querySelectorAll('.alat-row').length;
+                // Jangan izinkan menghapus jika hanya tersisa 1 baris
+                if (rowCount > 1) {
+                    const rowToRemove = removeBtn.closest('.alat-row');
+                    rowToRemove.style.opacity = '0';
+                    setTimeout(() => {
+                        rowToRemove.remove();
+                    }, 300); // Sinkron dengan durasi transisi CSS
+                }
+            }
+        });
+    });
+</script>
 @endsection

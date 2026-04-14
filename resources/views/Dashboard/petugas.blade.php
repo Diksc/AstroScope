@@ -144,6 +144,31 @@
             -webkit-background-clip: text;
             -webkit-text-fill-color: transparent;
         }
+          .clickable-card {
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .text-decoration-none {
+            text-decoration: none !important;
+        }
+
+        a {
+            text-decoration: none;
+        }
+
+        a:hover {
+            text-decoration: none;
+
+        }
+
+        .clickable-card:hover {
+            background: rgba(255, 255, 255, 0.1);
+            /* Sedikit lebih terang */
+            border-color: var(--nebula-blue);
+            transform: translateY(-5px);
+            /* Efek melayang sedikit */
+        }
     </style>
 </head>
 
@@ -163,9 +188,7 @@
                         <a href="/dashboard" class="space-nav-link {{ request()->is('dashboard') ? 'active-nav' : '' }}">
                             <i class="fa-solid fa-chart-line"></i> Dashboard
                         </a>
-                        <a href="{{ route('transaksi.index') }}" class="space-nav-link {{ request()->routeIs('transaksi.*') ? 'active-nav' : '' }}">
-                            <i class="fa-solid fa-clipboard-check"></i> Approval
-                        </a>
+
                         <a href="/laporan" class="space-nav-link {{ request()->is('laporan*') ? 'active-nav' : '' }}">
                             <i class="fa-solid fa-file-invoice"></i> Laporan
                         </a>
@@ -190,24 +213,32 @@
 
                 <div class="row g-4">
                     <div class="col-md-4">
-                        <div class="stat-card card-waiting">
+                         <a href="{{ route('transaksi.index') }}"  class="text-decoration-none text-white" {{ request()->routeIs('transaksi.*') ? 'active-nav' : '' }}">
+
+                        <div class="stat-card card-waiting clickable-card">
+
                             <div class="stat-label">⏳ Menunggu Persetujuan</div>
                             <div class="stat-value" style="color: var(--warning-amber);">{{ $data['menunggu'] }}</div>
-                            <small class="text-muted">Permintaan butuh tindakan</small>
+                            <small class="text-white">Permintaan butuh tindakan</small>
+                            </a>
                         </div>
                     </div>
                     <div class="col-md-4">
-                        <div class="stat-card card-borrowed">
+                        <div class="stat-card card-borrowed clickable-card">
+                            <a href="{{ route('petugas.dipinjam') }}" class="text-decoration-none tetx-white">
                             <div class="stat-label">🚀 Unit Sedang Dipinjam</div>
                             <div class="stat-value" style="color: var(--nebula-blue);">{{ $data['dipinjam'] }}</div>
-                            <small class="text-muted">Aset aktif di lapangan</small>
+                            <small class="text-white">Aset aktif di lapangan</small>
+                            </a>
                         </div>
                     </div>
                     <div class="col-md-4">
-                        <div class="stat-card card-late">
+                        <div class="stat-card card-late clickable-card">
+                            <a href="{{ route('petugas.terlambat') }}" class="text-decoration-none text-white">
                             <div class="stat-label">⚠ Melebihi Batas Waktu</div>
                             <div class="stat-value" style="color: var(--danger-red);">{{ $data['terlambat'] }}</div>
-                            <small class="text-muted">Segera hubungi pengguna</small>
+                            <small class="text-white">Segera hubungi pengguna</small>
+                            </a>
                         </div>
                     </div>
                 </div>
@@ -215,8 +246,8 @@
                 <div class="mt-5 p-4" style="background: rgba(59, 130, 246, 0.05); border-radius: 20px; border: 1px dashed var(--glass-border);">
                     <div class="d-flex align-items-center gap-3">
                         <i class="fa-solid fa-circle-info text-info fs-4"></i>
-                        <p class="mb-0 text-muted small">
-                            Gunakan menu <strong>Approval</strong> untuk memvalidasi peminjaman baru atau <strong>Laporan</strong> untuk mengunduh rekapitulasi data bulanan.
+                        <p class="mb-0 text-white small">
+                            Gunakan menu <strong>Diatas</strong> untuk memvalidasi peminjaman baru atau <strong>Laporan</strong> untuk mengunduh rekapitulasi data bulanan.
                         </p>
                     </div>
                 </div>

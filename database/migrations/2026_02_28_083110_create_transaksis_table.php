@@ -28,6 +28,7 @@ $table->foreignId('petugas_id')->nullable()->constrained('users')->nullOnDelete(
             ])->default('menunggu');
 
             $table->decimal('total_denda',10, 2)->default(0);
+
             $table->timestamps();
         });
     }

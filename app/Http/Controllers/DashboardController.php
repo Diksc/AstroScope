@@ -64,4 +64,14 @@ $riwayats = Transaksi::where('user_id', $user->id)
     return view('Dashboard.user', compact('data', 'riwayats'));
 }
 }
+
+public function nginjem() {
+    $data['jumlah_alat'] = Alat::count();
+    $data['dipinjam'] = Transaksi::where('status', 'dipinjam')->count();
+    $nginjem = User::whereHas('peminjamans', function($q) {
+        $q->where('status', 'Dipinjam')->where('tanggal_kembali', '<', now());
+    })->with('peminjamans.alat')->get();
+
+    return view('admin.dashboard', compact('data', 'nginjem'));
+}
 }

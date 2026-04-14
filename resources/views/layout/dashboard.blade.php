@@ -175,9 +175,7 @@
                         </a>
 
                         @if ($role == 'admin')
-                            <a href="{{ route('alat.index') }}" class="space-nav-link {{ request()->routeIs('alat.*') ? 'active-nav' : '' }}">
-                                <i class="fa-solid fa-telescope"></i> Data Alat
-                            </a>
+
 
                             <a href="/user" class="space-nav-link {{ request()->is('user*') ? 'active-nav' : '' }}">
                                 <i class="fa-solid fa-users-gear"></i> Data User
@@ -185,9 +183,7 @@
                         @endif
 
                         @if ($role == 'petugas')
-                            <a href="/transaksi" class="space-nav-link {{ request()->is('transaksi*') ? 'active-nav' : '' }}">
-                                <i class="fa-solid fa-clipboard-check"></i> Approval
-                            </a>
+
                             <a href="/laporan" class="space-nav-link {{ request()->is('laporan*') ? 'active-nav' : '' }}">
                                 <i class="fa-solid fa-file-invoice"></i> Laporan
                             </a>
