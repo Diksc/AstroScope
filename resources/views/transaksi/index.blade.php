@@ -72,6 +72,21 @@
     .status-selesai { background: rgba(74, 222, 128, 0.15); color: #4ade80; border: 1px solid rgba(74, 222, 128, 0.4); }
     .status-ditolak { background: rgba(244, 63, 94, 0.15); color: #f43f5e; border: 1px solid rgba(244, 63, 94, 0.4); }
     .status-default { background: rgba(255, 255, 255, 0.1); color: #e2e8f0; border: 1px solid rgba(255, 255, 255, 0.3); }
+
+    /* Modal Styling Kosmik */
+    .modal-cosmic {
+        background: rgba(15, 23, 42, 0.95);
+        backdrop-filter: blur(15px);
+        border: 1px solid rgba(255,255,255,0.1);
+        color: white;
+    }
+    .modal-cosmic .form-select {
+        color-scheme: dark;
+    }
+    .modal-cosmic .form-select option {
+        background-color: #0f172a;
+        color: white;
+    }
 </style>
 
 <div class="mb-4">
@@ -138,17 +153,14 @@
                                     </form>
                                 @endif
 
-                                {{-- APPROVAL RETURN --}}
+                                {{-- APPROVAL RETURN (Tombol Saja, Modalnya di luar tabel) --}}
                                 @if($transaksi->status == 'mengajukan_pengembalian')
-                                    <form action="{{ route('pengembalian.setuju', $transaksi->id) }}" method="POST" class="m-0">
-                                        @csrf
-                                        <button type="submit" class="btn btn-cosmic-warning btn-sm rounded-pill px-3 fw-bold text-dark">
-                                            🔄 Konfirmasi Terima
-                                        </button>
-                                    </form>
+                                    <button type="button" class="btn btn-cosmic-warning btn-sm rounded-pill px-3 fw-bold text-dark" data-bs-toggle="modal" data-bs-target="#modalKembali{{ $transaksi->id }}">
+                                        🔄 Konfirmasi Terima
+                                    </button>
                                 @endif
 
-                                {{-- STATUS FINAL (Jika tidak ada tombol aksi yang bisa ditekan) --}}
+                                {{-- STATUS FINAL --}}
                                 @if($transaksi->status == 'dipinjam' || $transaksi->status == 'selesai' || $transaksi->status == 'ditolak')
                                     <span style="color: #64748b; font-size: 0.85rem; font-style: italic;">
                                         Tidak ada aksi tertunda
@@ -169,4 +181,90 @@
         </table>
     </div>
 </div>
+
+@foreach($transaksis as $transaksi)
+    @if($transaksi->status == 'mengajukan_pengembalian')
+        <div class="modal fade" id="modalKembali{{ $transaksi->id }}" tabindex="-1" aria-hidden="true">
+            <div class="modal-dialog modal-lg modal-dialog-centered">
+                <div class="modal-content modal-cosmic rounded-4">
+
+                    <div class="modal-header border-secondary px-4">
+                        <h5 class="modal-title fw-bold text-warning" style="letter-spacing: 1px;">
+                            📦 Cek Kondisi Instrumen
+                        </h5>
+                        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+
+                    <form action="{{ route('pengembalian.setuju', $transaksi->id) }}" method="POST">
+                        @csrf
+                        <div class="modal-body p-4 text-white">
+                            <div class="d-flex justify-content-between mb-4 border-bottom border-secondary pb-3">
+                                <div>
+                                    <span class="text-secondary small d-block">Nama Penjelajah</span>
+                                    <span class="fw-bold fs-5">{{ $transaksi->user->nama ?? '-' }}</span>
+                                </div>
+                                <div class="text-end">
+                                    <span class="text-secondary small d-block">Jatuh Tempo</span>
+                                    <span class="fw-bold fs-5 {{ now()->startOfDay() > \Carbon\Carbon::parse($transaksi->tanggal_jatuh_tempo)->startOfDay() ? 'text-danger' : 'text-success' }}">
+                                        {{ \Carbon\Carbon::parse($transaksi->tanggal_jatuh_tempo)->format('d M Y') }}
+                                    </span>
+                                </div>
+                            </div>
+
+                            <div class="table-responsive">
+                                <table class="table table-dark table-bordered border-secondary align-middle mb-0">
+                                    <thead class="text-center text-secondary" style="font-size: 0.8rem; text-transform: uppercase;">
+                                        <tr>
+                                            <th>Nama Alat</th>
+                                            <th>Qty</th>
+                                            <th width="45%">Kondisi Pengembalian</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        @foreach($transaksi->details as $detail)
+                                        <tr>
+                                            <td>{{ $detail->alat->nama_alat ?? 'Alat tidak ditemukan' }}</td>
+                                            <td class="text-center">{{ $detail->jumlah }}</td>
+                                            <td>
+                                                <select name="kondisi[{{ $detail->id }}]" class="form-select bg-dark text-white border-secondary" required style="font-size: 0.9rem;">
+                                                    <option value="baik">✅ Kondisi Baik (Aman)</option>
+                                                    <option value="rusak_ringan">⚠️ Rusak Ringan</option>
+                                                    <option value="rusak_berat">❌ Rusak Berat / Hilang</option>
+                                                </select>
+                                            </td>
+                                        </tr>
+                                        @endforeach
+                                    </tbody>
+                                </table>
+                            </div>
+                            <div class="mt-3" style="color: #fb923c; font-size: 0.8rem;">
+                                <i class="fa-solid fa-circle-info me-1"></i>
+                                Pastikan mengecek kondisi fisik secara teliti. Denda akan otomatis dikalkulasi sesuai kondisi yang Anda pilih.
+                            </div>
+                        </div>
+
+                        <div class="modal-footer border-secondary px-4">
+                            <button type="button" class="btn btn-outline-light rounded-pill px-4" data-bs-dismiss="modal">Batal</button>
+                            <button type="submit" class="btn btn-cosmic-warning rounded-pill px-4 fw-bold text-dark">
+                                <i class="fa-solid fa-save me-1"></i> Selesaikan Transaksi
+                            </button>
+                        </div>
+                    </form>
+
+                </div>
+            </div>
+        </div>
+        @endif
+@endforeach
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        // Cari semua elemen yang memiliki class 'modal'
+        const modals = document.querySelectorAll('.modal');
+
+        // Pindahkan semuanya langsung ke dalam tag <body>
+        modals.forEach(function (modal) {
+            document.body.appendChild(modal);
+        });
+    });
+</script>
 @endsection
